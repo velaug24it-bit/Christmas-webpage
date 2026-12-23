@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Clock3,
@@ -12,7 +12,6 @@ import { AUDIENCE_INFO, VILLAGE_TITLE } from '../config/villageConfig';
 import { ActiveModal, Wish } from '../types/village';
 import { House } from './House';
 import { MusicToggle } from './MusicToggle';
-import { SantaSurprise } from './SantaSurprise';
 import { WishTree } from './WishTree';
 
 interface VillageProps {
@@ -20,6 +19,8 @@ interface VillageProps {
   totalCount: number;
   isAdmin: boolean;
   latestPostedId: string | null;
+  santaRunCount: number;
+  onTriggerSanta: () => void;
   onOpenModal: (modal: ActiveModal) => void;
   onShareTree: () => void;
   onDeleteWish: (wishId: string) => Promise<void>;
@@ -30,13 +31,13 @@ export const Village: React.FC<VillageProps> = ({
   totalCount,
   isAdmin,
   latestPostedId,
+  santaRunCount,
+  onTriggerSanta,
   onOpenModal,
   onShareTree,
   onDeleteWish,
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [santaRunKey, setSantaRunKey] = useState(0);
-  const [showSantaShow, setShowSantaShow] = useState(false);
 
   // Deterministic twinkling stars across the night sky
   const stars = useMemo(
@@ -50,11 +51,6 @@ export const Village: React.FC<VillageProps> = ({
       })),
     []
   );
-
-  const handleSantaTap = () => {
-    setSantaRunKey((k) => k + 1);
-    setShowSantaShow(true);
-  };
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-gradient-to-b from-navy-950 via-navy-900 to-navy-800">
@@ -125,7 +121,7 @@ export const Village: React.FC<VillageProps> = ({
           <div className="mt-4 flex flex-col items-center">
             <motion.button
               type="button"
-              onClick={handleSantaTap}
+              onClick={onTriggerSanta}
               aria-label="Tap Santa for a holiday surprise"
               animate={
                 prefersReducedMotion
@@ -165,7 +161,7 @@ export const Village: React.FC<VillageProps> = ({
                 <circle cx="18" cy="21" r="1.6" fill="#ef5350" />
               </svg>
               <span>
-                {santaRunKey === 0
+                {santaRunCount === 0
                   ? 'Tap Santa for a Surprise!'
                   : 'Ho Ho Ho! Fly Santa Again'}
               </span>
@@ -251,13 +247,6 @@ export const Village: React.FC<VillageProps> = ({
           />
         </svg>
       </div>
-
-      <SantaSurprise
-        isOpen={showSantaShow}
-        runKey={santaRunKey}
-        onReplay={() => setSantaRunKey((k) => k + 1)}
-        onClose={() => setShowSantaShow(false)}
-      />
     </div>
   );
 };

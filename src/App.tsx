@@ -10,6 +10,7 @@ import { ActiveModal, GreetingCardData, Wish } from './types/village';
 import { Modal } from './components/Modal';
 import { Snowfall } from './components/Snowfall';
 import { Village } from './components/Village';
+import { SantaSurprise } from './components/SantaSurprise';
 import { Countdown } from './components/Countdown';
 import { WishForm } from './components/WishForm';
 import { WishListModal } from './components/WishListModal';
@@ -44,6 +45,14 @@ export function App() {
     return Boolean(params.get('c') || params.get('card'));
   });
   const [cardError, setCardError] = useState<string | null>(null);
+  const [santaRunKey, setSantaRunKey] = useState(0);
+  const [showSantaShow, setShowSantaShow] = useState(false);
+
+  const handleTriggerSanta = () => {
+    setActiveModal(null);
+    setSantaRunKey((k) => k + 1);
+    setShowSantaShow(true);
+  };
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
@@ -170,9 +179,18 @@ export function App() {
         totalCount={totalCount}
         isAdmin={isAdmin}
         latestPostedId={latestPostedId}
+        santaRunCount={santaRunKey}
+        onTriggerSanta={handleTriggerSanta}
         onOpenModal={setActiveModal}
         onShareTree={handleShareTree}
         onDeleteWish={handleDeleteWish}
+      />
+
+      <SantaSurprise
+        isOpen={showSantaShow}
+        runKey={santaRunKey}
+        onReplay={() => setSantaRunKey((k) => k + 1)}
+        onClose={() => setShowSantaShow(false)}
       />
 
       {/* Toast Notification */}
@@ -198,7 +216,11 @@ export function App() {
         title="Christmas Countdown"
         subtitle="Clock Tower • December 25"
       >
-        <Countdown />
+        <Countdown
+          wishes={wishes}
+          onTriggerSanta={handleTriggerSanta}
+          onOpenModal={setActiveModal}
+        />
       </Modal>
 
       {/* House 2: Magic Snow Globe & Festive Trivia (Lazy-Loaded) */}
