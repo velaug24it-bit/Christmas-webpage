@@ -99,7 +99,7 @@ christmas-village-wish-tree/
 ## Production Build & Free-Tier Deployment
 
 1. **Vercel (Recommended — Frontend + Serverless `/api/*`)**:
-   - Import the repository in Vercel (`vercel.json` configures Vite + `dist/` + `/api/[...route].mjs`).
+   - Import the repository in Vercel (`vercel.json` configures Vite + `dist/` + `/api/index.mjs`).
    - Add `MONGODB_URI`, `MONGODB_DB_NAME`, `SESSION_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in **Project Settings -> Environment Variables**.
    - In **MongoDB Atlas -> Network Access**, allow `0.0.0.0/0` so Vercel serverless functions can connect to your cluster.
 2. **Standalone Node Host (Render / Railway / Fly.io)**:

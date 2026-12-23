@@ -48,9 +48,15 @@ const STAMPS: Record<GreetingCardData['stamp'], { label: string; emoji: string }
 
 interface CardMakerProps {
   initialCard?: GreetingCardData | null;
+  sharedError?: string | null;
+  onClearShared?: () => void;
 }
 
-export const CardMaker: React.FC<CardMakerProps> = ({ initialCard }) => {
+export const CardMaker: React.FC<CardMakerProps> = ({
+  initialCard,
+  sharedError,
+  onClearShared,
+}) => {
   const [viewingShared, setViewingShared] = useState(Boolean(initialCard));
   const [to, setTo] = useState(initialCard?.to ?? '');
   const [from, setFrom] = useState(initialCard?.from ?? '');
@@ -178,8 +184,47 @@ export const CardMaker: React.FC<CardMakerProps> = ({ initialCard }) => {
     createdUrl !== null &&
     /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(createdUrl);
 
+  if (sharedError && !initialCard) {
+    return (
+      <div className="space-y-4 text-center">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-crimson-400/50 bg-crimson-700/30 p-4 text-left text-sm text-snow-50">
+          <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-crimson-400" />
+          <div>
+            <p className="font-bold text-gold-100">Could not open this card</p>
+            <p className="mt-1 text-xs leading-relaxed text-snow-200/90">
+              {sharedError}
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => {
+            onClearShared?.();
+            setViewingShared(false);
+          }}
+          className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-crimson-500 to-crimson-600 px-5 py-2.5 text-sm font-bold text-white shadow-lg transition hover:from-crimson-400 hover:to-crimson-500 focus:outline-none focus:ring-2 focus:ring-gold-300"
+        >
+          <Sparkles className="h-4 w-4 text-gold-200" />
+          <span>Create a New Card Instead</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-5">
+      {viewingShared && (
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-gold-300/35 bg-navy-800/80 px-3.5 py-2 text-xs text-gold-100">
+          <span>
+            Sent by <strong className="text-gold-300">{from.trim() || 'Someone Special'}</strong>
+          </span>
+          <span className="text-snow-200/75">
+            For <strong className="text-snow-50">{to.trim() || 'You'}</strong>
+          </span>
+        </div>
+      )}
+
       {/* Live Card Preview */}
       <div
         className={`relative overflow-hidden rounded-2xl border ${activeTheme.border} bg-gradient-to-br ${activeTheme.bg} p-5 shadow-xl`}
@@ -201,7 +246,7 @@ export const CardMaker: React.FC<CardMakerProps> = ({ initialCard }) => {
           </span>
         </div>
 
-        <p className="mt-4 min-h-[56px] whitespace-pre-line break-words text-sm leading-relaxed text-snow-50">
+        <p className="mt-4 min-h-[56px] whitespace-pre-line break-words text-sm leading-relaxed text-snow-50 sm:text-base">
           {message.trim() || 'Write your holiday message below...'}
         </p>
 
@@ -210,7 +255,7 @@ export const CardMaker: React.FC<CardMakerProps> = ({ initialCard }) => {
             {AUDIENCE_INFO.label}
           </span>
           <span className="font-display text-sm font-bold italic text-gold-200">
-            — {from.trim() || 'With Love'}
+            From: {from.trim() || 'With Love'}
           </span>
         </div>
       </div>
@@ -220,6 +265,7 @@ export const CardMaker: React.FC<CardMakerProps> = ({ initialCard }) => {
           <button
             type="button"
             onClick={() => {
+              onClearShared?.();
               setViewingShared(false);
               setCreatedUrl(null);
               setTo('');

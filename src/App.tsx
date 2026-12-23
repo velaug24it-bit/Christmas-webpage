@@ -33,10 +33,17 @@ export function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminEmail, setAdminEmail] = useState<string | null>(null);
   const [authReady, setAuthReady] = useState(false);
-  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [activeModal, setActiveModal] = useState<ActiveModal>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('c') || params.get('card') ? 'card' : null;
+  });
   const [latestPostedId, setLatestPostedId] = useState<string | null>(null);
   const [sharedCard, setSharedCard] = useState<GreetingCardData | null>(null);
-  const [cardLoading, setCardLoading] = useState(false);
+  const [cardLoading, setCardLoading] = useState<boolean>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return Boolean(params.get('c') || params.get('card'));
+  });
+  const [cardError, setCardError] = useState<string | null>(null);
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; text: string } | null>(
     null
   );
@@ -57,14 +64,14 @@ export function App() {
     });
   }, []);
 
-  // Detect shared Christmas card link (?c=... from Firestore or ?card=... token) once auth is ready
+  // Load shared Christmas card link (?c=... from MongoDB or ?card=... token) immediately on mount
   useEffect(() => {
-    if (!authReady) return;
     const params = new URLSearchParams(window.location.search);
     if (!params.get('c') && !params.get('card')) return;
 
     let active = true;
     setCardLoading(true);
+    setCardError(null);
     setActiveModal('card');
 
     fetchSharedCard(params)
@@ -73,12 +80,16 @@ export function App() {
         if (card) {
           setSharedCard(card);
         } else {
-          showToast('err', 'This greeting card link was not found or expired.');
+          setCardError('This greeting card link was not found or may have expired.');
         }
       })
-      .catch(() => {
+      .catch((err) => {
         if (active) {
-          showToast('err', 'Could not load the shared Christmas card.');
+          setCardError(
+            err instanceof Error
+              ? err.message
+              : 'Could not load the shared Christmas card from the database.'
+          );
         }
       })
       .finally(() => {
@@ -88,7 +99,7 @@ export function App() {
     return () => {
       active = false;
     };
-  }, [authReady]);
+  }, []);
 
   // Real-time Wish Tree subscription
   useEffect(() => {
@@ -222,8 +233,15 @@ export function App() {
           setActiveModal(null);
           setSharedCard(null);
           setCardLoading(false);
+          setCardError(null);
         }}
-        title={sharedCard ? 'A Christmas Card for You' : 'Christmas Card Maker'}
+        title={
+          sharedCard
+            ? `Christmas Card from ${sharedCard.from}`
+            : cardError
+              ? 'Greeting Card Unavailable'
+              : 'Christmas Card Maker'
+        }
         subtitle="Village Post Office • Shareable Greeting"
         maxWidthClass="max-w-xl"
       >
@@ -232,8 +250,23 @@ export function App() {
         ) : (
           <Suspense fallback={<LazyFallback />}>
             <LazyCardMaker
-              key={sharedCard ? 'shared-card' : 'create-card'}
+              key={
+                sharedCard
+                  ? `shared-card-${sharedCard.from}-${sharedCard.to}`
+                  : cardError
+                    ? 'shared-error'
+                    : 'create-card'
+              }
               initialCard={sharedCard}
+              sharedError={cardError}
+              onClearShared={() => {
+                setSharedCard(null);
+                setCardError(null);
+                const url = new URL(window.location.href);
+                url.searchParams.delete('c');
+                url.searchParams.delete('card');
+                window.history.replaceState({}, '', url.toString());
+              }}
             />
           </Suspense>
         )}
