@@ -8,7 +8,7 @@
       "destination": "/api/index.mjs?__vercel_path=$1"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|audio/).*)",
       "destination": "/index.html"
     }
   ]

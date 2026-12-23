@@ -11,7 +11,7 @@ Powered by **React + Vite + TypeScript + Tailwind CSS + Framer Motion** with an 
 - **Snowy Night Village (`Village`, `Snowfall`, `House`, `SantaSurprise`)**:
   - HTML5 Canvas falling snow (automatically respects `prefers-reduced-motion`).
   - Twinkling starlight sky, glowing crescent moon, warm cottage windows, and a 5-second **Santa Reindeer Sleigh** flyover with animated HTML5 Canvas fireworks and a **"Happy & Merry Christmas!"** greeting.
-  - Gentle Web Audio music-box melody (`MusicToggle`, off by default).
+  - Jingle Bells Ukulele background song (`MusicToggle`, off by default, streamed cleanly from `public/audio/jingle-bells-ukulele.mp3`).
 - **Four Interactive Houses (`Modal`)**:
   1. **Christmas Countdown (`Countdown`)**: Live countdown to December 25 with a special Christmas Day greeting.
   2. **Magic Snow Globe & Festive Trivia (`MagicSnowGlobe`)**: Lazy-loaded interactive glass snow globe with swirling snow, holiday fortunes, mini kindness challenges, and a 5-question Christmas trivia game.
