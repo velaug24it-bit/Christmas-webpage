@@ -230,6 +230,7 @@ export function subscribeToTreeWishes(
 ): () => void {
   let active = true;
   let eventSource: EventSource | null = null;
+  let pollTimer: number | null = null;
   let demoUnsub: (() => void) | null = null;
 
   void getBackendHealth().then((health) => {
@@ -266,10 +267,28 @@ export function subscribeToTreeWishes(
 
     void fetchLatest();
 
+    if (health.serverless) {
+      // On serverless hosts (e.g. Vercel), poll every 6s for live updates
+      pollTimer = window.setInterval(() => {
+        void fetchLatest();
+      }, 6000);
+      return;
+    }
+
     eventSource = new EventSource('/api/wishes/stream');
     eventSource.onmessage = (evt) => {
       try {
         const msg = JSON.parse(evt.data) as { type?: string };
+        if (msg.type === 'serverless') {
+          eventSource?.close();
+          eventSource = null;
+          if (!pollTimer) {
+            pollTimer = window.setInterval(() => {
+              void fetchLatest();
+            }, 6000);
+          }
+          return;
+        }
         if (msg.type === 'created' || msg.type === 'deleted') {
           void fetchLatest();
         }
@@ -282,6 +301,7 @@ export function subscribeToTreeWishes(
   return () => {
     active = false;
     if (eventSource) eventSource.close();
+    if (pollTimer !== null) window.clearInterval(pollTimer);
     if (demoUnsub) demoUnsub();
   };
 }

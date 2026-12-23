@@ -1,6 +1,7 @@
 export interface BackendHealth {
   configured: boolean;
   mode: 'mongodb' | 'demo';
+  serverless?: boolean;
 }
 
 let cachedHealth: BackendHealth | null = null;
@@ -16,6 +17,7 @@ export async function getBackendHealth(): Promise<BackendHealth> {
         return {
           configured: Boolean(data.configured),
           mode: data.configured ? ('mongodb' as const) : ('demo' as const),
+          serverless: Boolean(data.serverless),
         };
       })
       .catch(() => ({ configured: false, mode: 'demo' as const }))

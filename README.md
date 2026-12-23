@@ -98,15 +98,12 @@ christmas-village-wish-tree/
 
 ## Production Build & Free-Tier Deployment
 
-1. Build the React frontend:
-   ```bash
-   npm run build
-   ```
-2. Run the full-stack server (serves both `/api/*` and the built `dist/` frontend):
-   ```bash
-   npm start
-   ```
-3. **Deploy for Free**:
-   - Create a free **MongoDB Atlas M0** cluster and whitelist your host's outbound IPs (or `0.0.0.0/0` with strong credentials).
-   - Deploy this repository to **Render**, **Railway**, or **Fly.io** with Build Command `npm install && npm run build` and Start Command `npm start`, setting `NODE_ENV=production` and your `.env` variables.
-   - Once hosted on `https://...`, Card Maker links (`?c=...`) are short, clickable, and openable from WhatsApp and mobile browsers anywhere.
+1. **Vercel (Recommended — Frontend + Serverless `/api/*`)**:
+   - Import the repository in Vercel (`vercel.json` configures Vite + `dist/` + `/api/[...route].mjs`).
+   - Add `MONGODB_URI`, `MONGODB_DB_NAME`, `SESSION_SECRET`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in **Project Settings -> Environment Variables**.
+   - In **MongoDB Atlas -> Network Access**, allow `0.0.0.0/0` so Vercel serverless functions can connect to your cluster.
+2. **Standalone Node Host (Render / Railway / Fly.io)**:
+   - Build Command: `npm install && npm run build`
+   - Start Command: `npm start`
+   - Set `NODE_ENV=production` and your `.env` variables.
+3. Once hosted on `https://...`, Card Maker links (`?c=...`) are short, clickable, and openable from WhatsApp and mobile browsers anywhere.
