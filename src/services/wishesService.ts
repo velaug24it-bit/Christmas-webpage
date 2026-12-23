@@ -86,6 +86,11 @@ const SEED_DEMO_WISHES: Wish[] = [
 
 type DemoListener = () => void;
 const demoListeners = new Set<DemoListener>();
+const mutationListeners = new Set<() => void>();
+
+function notifyWishMutated() {
+  mutationListeners.forEach((fn) => fn());
+}
 
 function loadDemoWishes(): Wish[] {
   try {
@@ -266,12 +271,17 @@ export function subscribeToTreeWishes(
     };
 
     void fetchLatest();
+    const onMutate = () => {
+      void fetchLatest();
+    };
+    mutationListeners.add(onMutate);
 
     if (health.serverless) {
       // On serverless hosts (e.g. Vercel), poll every 6s for live updates
       pollTimer = window.setInterval(() => {
         void fetchLatest();
       }, 6000);
+      demoUnsub = () => mutationListeners.delete(onMutate);
       return;
     }
 
@@ -296,6 +306,7 @@ export function subscribeToTreeWishes(
         // ignore malformed heartbeat/event
       }
     };
+    demoUnsub = () => mutationListeners.delete(onMutate);
   });
 
   return () => {
@@ -366,6 +377,7 @@ export async function postWish(input: CreateWishInput): Promise<Wish> {
     body: JSON.stringify(input),
   });
   recordLocalPost();
+  notifyWishMutated();
   return res.wish;
 }
 
@@ -380,4 +392,5 @@ export async function deleteWishAsAdmin(wishId: string): Promise<void> {
   await apiRequest(`/api/wishes/${encodeURIComponent(wishId)}`, {
     method: 'DELETE',
   });
+  notifyWishMutated();
 }
